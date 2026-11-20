@@ -20,7 +20,19 @@ In the examples below, VARITY_PY, MUTSCORE_PY and MVP_PY refer to the respective
 
 Data preparation and summaries use the MutScore environment.
 
-## 1. Start from supplied outputs
+## 1. Verify supplied files and start from saved outputs
+
+First verify the repository download using Python 3.7 or later:
+
+    python verify_package.py
+
+No model dependencies are required. A successful run exits with status 0; missing or altered files and invalid manifests produce a nonzero status. The script only reads files and checks the entries listed in SHA256SUMS.csv. The manifest excludes itself and does not cover external resources or separately supplied results. [VALIDATION.md](VALIDATION.md) summarises the scientific checks already performed.
+
+If a supporting archive is supplied with its own manifest, check it before using its outputs:
+
+    python verify_package.py --root /path/to/supporting_archive
+
+The archive must retain the paths listed in its own manifest while it is checked. Make a working copy for the analysis layout described below.
 
 Work with a copy of the supporting results. Each scenario directory contains models/, preprocess/, predictions/, shap/ and tables/. Place the scenario directories directly under results/, as described in package_guide.md. Processed feature tables are also needed to recalculate correlations and to colour the SHAP plots.
 

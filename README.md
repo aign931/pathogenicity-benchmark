@@ -16,11 +16,15 @@ The analyses compare study-specific implementations derived from VARITY, MutScor
 
 Processed annotation tables and generated results are stored locally in data/processed/ and results/. They are not committed to this repository.
 
+## Check the download
+
+Run `python verify_package.py` to check the files against SHA256SUMS.csv. This needs only Python 3.7 or later and does not load models or run the analyses. The manifest covers this repository, excluding the manifest itself. See [VALIDATION.md](VALIDATION.md) for the scientific checks and their scope.
+
 ## Running the analyses
 
 See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for three starting points:
 
-1. Recalculate summaries and figures from supplied model outputs.
+1. Verify supplied files and recalculate summaries and figures from saved model outputs.
 2. Fit the models using processed inputs and the fixed folds.
 3. Rebuild annotations using external ClinVar, VEP and dbNSFP resources.
 
