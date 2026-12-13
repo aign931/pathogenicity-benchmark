@@ -20,36 +20,59 @@ In the examples below, VARITY_PY, MUTSCORE_PY and MVP_PY refer to the respective
 
 Data preparation and summaries use the MutScore environment.
 
-## 1. Verify supplied files and start from saved outputs
+## 1. Verify files and use saved outputs
 
-First verify the repository download using Python 3.7 or later:
+Use Python 3.7 or later to check each extracted archive. No analysis packages are needed. Work on a fresh copy of the results so regenerated files leave the verified originals intact.
 
+    export SUPPORT=/path/to/supporting-materials
     python verify_package.py
+    python verify_package.py --root "$SUPPORT"
+    export WORK="$(mktemp -d)"
+    export PB_DATA_DIR="$WORK/data"
+    export PB_RESULTS_DIR="$WORK/results"
+    mkdir -p "$PB_DATA_DIR/processed"
+    cp -R "$SUPPORT/results" "$PB_RESULTS_DIR"
 
-No model dependencies are required. A successful run exits with status 0; missing or altered files and invalid manifests produce a nonzero status. The script only reads files and checks the entries listed in SHA256SUMS.csv. The manifest excludes itself and does not cover external resources or separately supplied results. [VALIDATION.md](VALIDATION.md) summarises the scientific checks already performed.
+A nonzero exit code indicates a verification error. See [VALIDATION.md](VALIDATION.md) for the scope of these checks. Load serialised models only from a trusted source.
 
-If a supporting archive is supplied with its own manifest, check it before using its outputs:
+| Task | Inputs in the supporting materials | Additional input |
+| --- | --- | --- |
+| Figures 1 and 2 | Scenario summaries, statistical comparisons and VUS summaries | None |
+| Figure S1, saved heatmap | `full519/tables/common_feature_spearman_correlation.csv` and `correlation_groups.csv` | None |
+| Recompute S1 and redraw S2 | Saved correlations and groups, held-out SHAP matrices and fold medians | `processed/canonical519.csv` for correlations and feature colours |
+| Rebuild scenario summaries and groups | Fold predictions, metrics, SHAP values and importance tables | Corresponding processed scenario table |
+| Recalculate statistical comparisons or descriptive VUS summaries | Out-of-fold probabilities or saved VUS scores | None |
 
-    python verify_package.py --root /path/to/supporting_archive
+Redraw both main figures and S1 without processed features, model weights or the external MVP source.
 
-The archive must retain the paths listed in its own manifest while it is checked. Make a working copy for the analysis layout described below.
+    "$MUTSCORE_PY" src/collect_results.py
+    "$MUTSCORE_PY" src/plot_supplement.py --saved-s1
 
-Work with a copy of the supporting results. Each scenario directory contains models/, preprocess/, predictions/, shap/ and tables/. Place the scenario directories directly under results/, as described in package_guide.md. Processed feature tables are also needed to recalculate correlations and to colour the SHAP plots.
+To recalculate statistical comparisons and VUS summaries from the archived predictions, run the following. Rerun `collect_results.py` afterwards to refresh the consolidated results.
 
-Recalculate the summaries for a scenario:
+    Rscript src/compare_models.R "$PB_RESULTS_DIR" 5000
+    "$MUTSCORE_PY" src/summarize_vus.py
+    cp "$PB_RESULTS_DIR/holdout/holdout_predictions.csv" "$PB_DATA_DIR/processed/"
+    Rscript src/compare_holdout.R
 
-    "$MUTSCORE_PY" src/summarize_models.py --scenario full519
+For S2, first obtain the processed main-cohort table under the applicable terms or rebuild it as in section 3. Place it at `$PB_DATA_DIR/processed/canonical519.csv`. The next command checks the recomputed correlations and group membership against the saved tables and draws both supplementary figures.
+
     "$MUTSCORE_PY" src/plot_supplement.py
 
-These commands use the saved held-out predictions and SHAP values; they do not fit models. They compare row identities and feature orders before combining outputs. Generated summaries and figures replace the corresponding files in the working copy.
+With the corresponding processed inputs, `"$MUTSCORE_PY" src/summarize_models.py --scenario full519` regenerates the main-cohort summaries from the saved model outputs. Substitute any other scenario name from section 2 for the remaining analyses.
 
-Repeat summarize_models.py for the other scenarios listed below. After all five summaries are present, calculate the statistical comparisons:
+## External MVP source
 
-    Rscript src/compare_models.R results 5000
+Only MVP training and inference require this step. See [source terms](DATA_SOURCES.md) before using the external implementation. Obtain the unmodified [code/models.py](https://github.com/ShenLab/missense/blob/0dda09cf841374e6a1fdff7c1c170daf95ebaeaa/code/models.py) from ShenLab/missense at revision `0dda09cf841374e6a1fdff7c1c170daf95ebaeaa`. Save the raw Python file outside the software directory. Use the MVP environment with Python 3.7.16, TensorFlow 1.15.0 and Keras 2.2.4.
+
+    export PB_MVP_SOURCE=/absolute/path/to/missense/code/models.py
+    "$MVP_PY" -c 'import sys; sys.path.insert(0, "src"); from mvp_source import load_mvp; print(load_mvp().__name__)'
+
+The check should print `CNN_Model`. The loader checks the pinned file before execution. It converts Python 2 print syntax, omits an optional notebook display import and maps the Keras 1 sum merge to Keras 2 addition in memory. It leaves the external file unchanged. The study uses 42 inputs for full-panel MVP and 19 for the reduced panel. For inference, use the matching fold weights, medians and scaler from the supporting materials.
 
 ## 2. Start from processed inputs
 
-Obtain the processed annotation tables under the source terms described in DATA_SOURCES.md and place them as follows:
+Obtain the processed annotation tables under the source terms described in DATA_SOURCES.md and place them as follows. When PB_DATA_DIR is set, replace the leading data/ with that directory. Use a fresh results directory for retraining.
 
 | Local file | Contents |
 | --- | --- |
@@ -69,7 +92,7 @@ The first four tables are required for the five labelled scenarios. The VUS tabl
 | expert_panel | expert_panel.csv | expert_panel.csv |
 | leave_one_gene_out | canonical519_aligned.csv | leave_one_gene_out.csv |
 
-Fit the three model families and summarise each scenario:
+After configuring the external MVP source, fit the three model families and summarise each scenario. If starting here, set PB_DATA_DIR to the directory containing processed/ and PB_RESULTS_DIR to your new results directory.
 
     for scenario in full519 reduced519 palb2_526 expert_panel leave_one_gene_out; do
       "$VARITY_PY" src/train_varity.py --scenario "$scenario"
@@ -77,7 +100,7 @@ Fit the three model families and summarise each scenario:
       "$MVP_PY" src/train_mvp.py --scenario "$scenario"
       "$MUTSCORE_PY" src/summarize_models.py --scenario "$scenario"
     done
-    Rscript src/compare_models.R results 5000
+    Rscript src/compare_models.R "$PB_RESULTS_DIR" 5000
     "$MUTSCORE_PY" src/plot_supplement.py
 
 This fits 75 models with the study's fixed recipes. It does not repeat feature selection or hyperparameter tuning.
@@ -99,22 +122,20 @@ The earlier 104-variant holdout comparison can be recalculated separately with s
 
 Full re-annotation requires the ClinVar release of 23 March 2025, VEP 113 with the GRCh38 cache, and dbNSFP 5.1a GRCh38 with its matching index. Obtain them from their providers under the applicable terms. These resources are not included in this repository.
 
-Place the ClinVar source in data/raw/clinvar_20250323.vcf.gz. The historical five-gene candidate selection is documented in the archived dataset-construction notebook; that notebook is not a complete current reproduction workflow. The PALB2 and VUS candidate scripts are:
+Use the same PB_DATA_DIR throughout. Put the ClinVar source at `$PB_DATA_DIR/raw/clinvar_20250323.vcf.gz`. The first script writes the five-gene and PALB2 candidate VCFs. The second prepares the VUS candidates.
 
     "$MUTSCORE_PY" src/prepare_palb2.py
     "$MUTSCORE_PY" src/prepare_vus.py
 
-Annotate each candidate VCF with the recorded field list in config/vep_fields.json. Supply a Docker image containing VEP 113 and the external resource directory:
+Set VEP_IMAGE to the name of a Docker image containing VEP 113 with the dbNSFP plugin installed in `/plugins`. Set VEP_RESOURCES to the directory containing `homo_sapiens/113_GRCh38/`, `dbnsfp/dbNSFP5.1a_grch38.gz` and its matching `.tbi` index. The annotation script reads the field list from `config/vep_fields.json`. Use a fresh output location for each run.
 
-    python src/annotate.py --input /path/to/candidates.vcf --output /path/to/annotated.txt --resources /path/to/vep_data --image YOUR_VEP_113_IMAGE
-
-The resource directory must contain homo_sapiens/113_GRCh38/ and dbnsfp/dbNSFP5.1a_grch38.gz with its matching index.
-
-Use the following names under data/raw/ for the main and PALB2 inputs:
-- clinvar_bc_variants_for_vep.vcf
-- clinvar_bc_annotated_canonical.txt
-- clinvar_palb2_binary_breast_snv_for_vep.vcf
-- clinvar_palb2_annotated_canonical.txt
+    raw="$PB_DATA_DIR/raw"
+    annotate_candidates() {
+      "$MUTSCORE_PY" src/annotate.py --resources "$VEP_RESOURCES" --image "$VEP_IMAGE" --input "$raw/$1" --output "$raw/$2"
+    }
+    annotate_candidates clinvar_bc_variants_for_vep.vcf clinvar_bc_annotated_canonical.txt
+    annotate_candidates clinvar_palb2_binary_breast_snv_for_vep.vcf clinvar_palb2_annotated_canonical.txt
+    annotate_candidates clinvar_5gene_vus_breast_snv_for_vep.vcf clinvar_5gene_vus_annotated_canonical.txt
 
 Then prepare the labelled cohorts:
 
@@ -129,7 +150,3 @@ For VUS, use data/raw/clinvar_5gene_vus_breast_snv_for_vep.vcf and data/raw/clin
     "$MUTSCORE_PY" src/align_vus.py
 
 Expected cohort sizes are 519 main variants, 526 pooled variants, 279 expert-panel variants and 3,228 eligible VUS. Source-version changes may change eligibility and annotations; they would constitute a new analysis.
-
-## Manuscript release
-
-The corresponding author will create the approved release and arrange Zenodo archiving. Confirm the citation metadata and the actual deposited files before inserting the version-specific DOI in the manuscript. If code and supporting results are deposited separately, cite both records.

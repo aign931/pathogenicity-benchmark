@@ -10,21 +10,16 @@
 
 The small files under data/folds/ contain variant identities, labels and study fold assignments. They do not contain the full annotation feature matrices.
 
-Processed feature tables, database files and installed environments are not redistributed here. The original data providers and individual score sources retain their rights; the repository's software license does not apply to those data. Check the terms for the specific resource versions before redistributing annotation-bearing tables or supporting materials.
+The processed feature tables, ClinVar VCF, VEP cache and dbNSFP database are excluded from both archives. The supporting materials include fitted model parameters, fold-specific preprocessing summaries, predictions, SHAP values and aggregate statistics. Database and score providers retain their respective rights. The software licence does not extend to external resources or confer rights to redistribute their contents.
 
-Sources:
-- https://www.ncbi.nlm.nih.gov/clinvar/
-- https://www.ncbi.nlm.nih.gov/home/about/policies/
-- https://www.ensembl.org/info/docs/tools/vep/index.html
-- https://www.dbnsfp.org/
-- https://www.dbnsfp.org/license/
+Consult the [ClinVar release information](https://www.ncbi.nlm.nih.gov/clinvar/), [NCBI policies](https://www.ncbi.nlm.nih.gov/home/about/policies/), [Ensembl VEP documentation](https://www.ensembl.org/info/docs/tools/vep/index.html) and [dbNSFP terms](https://www.dbnsfp.org/license/). The analysis used the academic 5.1a release. Check the terms for that version and its component scores before reusing or redistributing derived materials.
 
 ## Software
 
-The existing MIT LICENSE covers repository-authored code. Dependencies and upstream source code retain their own licenses.
+The [MIT licence](LICENSE) applies to the authors' software. The model scripts implement the study's fixed training recipes. No pretrained predictor from the original publications is supplied.
 
-The MVP network in src/mvp_network.py is the study's archived adaptation of the network from https://github.com/ShenLab/missense. The VARITY-derived XGBoost and MutScore-derived random-forest scripts implement the fixed study recipes. They are not the published pretrained predictors.
+The study uses the MVP network defined in [ShenLab/missense, code/models.py](https://github.com/ShenLab/missense/blob/0dda09cf841374e6a1fdff7c1c170daf95ebaeaa/code/models.py). We found no explicit software licence for that revision. Neither archive supplies that source or a copy of the network implementation. Obtain the source separately from its authors under terms that permit the intended use. Contact the authors if permission is unclear. The [MVP instructions](REPRODUCIBILITY.md#external-mvp-source) explain how to use a local copy with the archived weights.
 
-## Use of the data
+## Interpretation
 
-These are variant-level database records, not participant-level clinical records. The historical ClinVar classifications and descriptive VUS model scores should not be used as current clinical recommendations.
+The records describe variants. Historical ClinVar classifications and descriptive VUS scores should not be used as current clinical recommendations.

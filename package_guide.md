@@ -1,39 +1,33 @@
-# Supporting materials
+# Files for the manuscript
 
-The Git repository contains analysis code, feature definitions, fold assignments, environment versions and documentation.
+Extract the software and supporting materials into separate directories. From the top level of the software directory, run the following before generating any new files.
 
-The supporting results are held separately: fitted models, preprocessing objects, held-out predictions, SHAP matrices, statistical tables and figures. Large generated files are not part of ordinary Git history.
+    python verify_package.py
+    python verify_package.py --root /path/to/supporting-materials
 
-For analysis, arrange a local copy as follows:
+Each SHA256SUMS.csv covers the files in its own archive except the manifest itself. The verification script checks the size and SHA-256 digest of each listed file. [VALIDATION.md](VALIDATION.md) describes the scientific checks.
 
-    data/
-      processed/
-        canonical519.csv
-        pooled526.csv
-        expert_panel.csv
-        canonical519_aligned.csv
-        vus.csv
-    results/
-      full519/
-      reduced519/
-      palb2_526/
-      expert_panel/
-      leave_one_gene_out/
-      statistical_comparison/
-      vus/
+## Software
 
-Each labelled scenario directory contains models/, preprocess/, predictions/, shap/ and tables/. VUS descriptive outputs belong directly in results/vus/.
+Use `src/` for the analyses, `config/` for feature order and annotation fields, `data/folds/` for the fixed splits and `environments/` for the separate package versions. The historical material in `legacy/` is excluded from the current workflow.
 
-The filenames used by the model scripts are unchanged within each scenario. The processed-input names and directory structure above are the public interface; local project-management directories are not required.
+## Supporting materials
 
-Follow REPRODUCIBILITY.md for the commands and DATA_SOURCES.md for source terms. A public archive of supporting results should be deposited separately after its contents and redistribution terms are confirmed. The manuscript's Data Availability statement should describe the files actually present in the cited archive.
+All paths below are relative to `supporting-materials/results/`.
 
-## Checking the files
+| Path | Contents |
+| --- | --- |
+| full519/, reduced519/, palb2_526/, expert_panel/, leave_one_gene_out/ | Five evaluation scenarios, each with three model families and five folds |
+| cohorts/ | Selection, cohort and fold counts |
+| statistical_comparison/ | Bootstrap intervals and paired model comparisons |
+| holdout/ | Historical 104-variant predictions and comparisons |
+| vus/ | Per-fold probabilities and descriptive summaries |
+| manuscript/ | Consolidated tables and Figures 1 and 2 |
+| supplement/ | Feature order, correlations, rankings and Figures S1 and S2 |
+| validation/ | Fold-level preprocessing checks across all scenarios |
 
-SHA256SUMS.csv covers the versioned files in this repository except the manifest itself. Run `python verify_package.py` to check them. The brief scientific check summary is in VALIDATION.md; detailed working logs are not part of the repository.
+Each scenario has `models/`, `preprocess/`, `predictions/`, `shap/`, `tables/` and `validation/`. The MVP files contain weights. The network is an external dependency.
 
-Supporting materials must have a separate SHA256SUMS.csv for the files actually deposited. Its columns are path, size_bytes (or bytes), and sha256. Paths are relative to the archive root and use forward slashes. Do not include the manifest itself. From this repository, run:
+## Local inputs
 
-    python verify_package.py --root /path/to/supporting_archive
-
-To use a differently named manifest, add `--manifest filename.csv`. Check the archive before copying or renaming its files for analysis. A successful check confirms the listed files' integrity; it does not validate the scientific conclusions.
+Neither archive contains the processed feature tables. Put authorised local copies in `$PB_DATA_DIR/processed/` or rebuild them using [the reproduction guide](REPRODUCIBILITY.md). That guide lists the inputs for each figure. [DATA_SOURCES.md](DATA_SOURCES.md) records source versions and terms.

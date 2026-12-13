@@ -46,7 +46,7 @@ def first_gene(geneinfo: str | None) -> str | None:
 def main() -> None:
     OUTDIR.mkdir(parents=True, exist_ok=True)
     palb2_vcf = OUTDIR / "clinvar_palb2_binary_breast_snv_for_vep.vcf"
-    six_gene_vcf = OUTDIR / "clinvar_6gene_binary_breast_snv_for_vep.vcf"
+    main_vcf = OUTDIR / "clinvar_bc_variants_for_vep.vcf"
     summary = OUTDIR / "candidate_vcf_summary.txt"
 
     counts = Counter()
@@ -55,12 +55,12 @@ def main() -> None:
 
     with gzip.open(SOURCE, "rt", encoding="utf-8", errors="replace") as src, palb2_vcf.open(
         "w", encoding="utf-8", newline=""
-    ) as palb2_out, six_gene_vcf.open("w", encoding="utf-8", newline="") as six_out:
+    ) as palb2_out, main_vcf.open("w", encoding="utf-8", newline="") as main_out:
         for line in src:
             if line.startswith("#"):
                 headers.append(line)
                 palb2_out.write(line)
-                six_out.write(line)
+                main_out.write(line)
                 continue
 
             fields = line.rstrip("\n").split("\t")
@@ -90,13 +90,14 @@ def main() -> None:
 
             if gene == PALB2:
                 palb2_out.write(line)
-            six_out.write(line)
+            else:
+                main_out.write(line)
 
     lines = [
-        "PALB2 candidate VCF generation",
+        "Main and PALB2 candidate VCFs",
         f"source={SOURCE}",
         f"palb2_vcf={palb2_vcf}",
-        f"six_gene_vcf={six_gene_vcf}",
+        f"main_vcf={main_vcf}",
         "",
         "stage_counts",
     ]
@@ -108,7 +109,7 @@ def main() -> None:
 
     print(summary)
     print(palb2_vcf)
-    print(six_gene_vcf)
+    print(main_vcf)
 
 
 if __name__ == "__main__":

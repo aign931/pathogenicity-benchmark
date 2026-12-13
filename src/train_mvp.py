@@ -1,9 +1,7 @@
 from __future__ import print_function
 
 import argparse
-import os
 import pickle
-import sys
 
 import numpy as np
 import pandas as pd
@@ -13,6 +11,7 @@ from keras import backend as K
 from sklearn.metrics import accuracy_score, average_precision_score, balanced_accuracy_score, brier_score_loss, f1_score, roc_auc_score
 from sklearn.preprocessing import MinMaxScaler
 
+from mvp_source import load_mvp
 from common import (
     ensure_scenario_dir,
     fold_local_median_impute,
@@ -27,8 +26,6 @@ TRAIN_SEED = 2017
 SHAP_BACKGROUND_SEED = 2025
 EPOCHS = 20
 BATCH_SIZE = 16
-
-from mvp_network import CNN_Model
 
 
 def extract_binary_shap(values):
@@ -46,6 +43,7 @@ def main():
     parser.add_argument("--scenario", default="full519")
     args = parser.parse_args()
 
+    CNN_Model = load_mvp()
     df, folds, config = read_scenario(args.scenario)
     root = ensure_scenario_dir(args.scenario)
     features = model_features(MODEL_NAME, config["panel"])
@@ -172,7 +170,7 @@ def main():
         MODEL_NAME,
         args.scenario,
         {
-            "implementation": "Local CNN_Model residual architecture adapted to the benchmark feature panel.",
+            "implementation": "External MVP network with study-specific input dimensions and training settings.",
             "epochs": EPOCHS,
             "batch_size": BATCH_SIZE,
             "train_seed_fixed_across_folds": TRAIN_SEED,

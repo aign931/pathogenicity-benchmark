@@ -67,7 +67,8 @@ def predict_mvp(X, fold_id, features):
     import tensorflow as tf
     from keras import backend as K
 
-    from mvp_network import CNN_Model
+    from mvp_source import load_mvp
+    CNN_Model = load_mvp()
 
     K.clear_session()
     scaler_path = MODEL_ROOT / "preprocess/mvp_fold{}_minmax_scaler.pkl".format(fold_id)

@@ -1,6 +1,6 @@
 # Validation summary
 
-The scientific checks below were completed during the repository preparation on 13 November 2026. They used the archived manuscript inputs and results in the separate VARITY, MutScore and MVP environments. The file-verification instructions were added on 20 November 2026.
+The initial checks were completed on 13 November 2026. They used the archived manuscript inputs and results in the separate VARITY, MutScore and MVP environments. The file-verification instructions were added on 20 November 2026.
 
 ## Input data and folds
 
@@ -34,4 +34,12 @@ Run `python verify_package.py` after downloading the repository. The script chec
 
 The verification script was tested with intact, modified and missing files, and malformed manifests. File integrity does not establish scientific validity. To examine the saved scientific outputs, use the commands in [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
-A separately deposited supporting archive needs its own manifest covering its actual contents. The same verifier accepts manifests with either size_bytes or bytes as the byte-count column; see [package_guide.md](package_guide.md).
+The supporting materials have a separate manifest. The same verifier accepts both archives as described in [package_guide.md](package_guide.md).
+
+## External source and figure checks, 13 December 2026
+
+The main, PALB2 and VUS candidate VCFs were regenerated from ClinVar. Variant identifiers, coordinates, alleles and order matched the archived inputs for 12,424, 1,411 and 6,857 candidates, respectively. Rebuilding the five processed tables from the archived VEP output again reproduced the cohort and feature checks above.
+
+Using the pinned external source, all 25 sets of MVP weights reproduced the saved held-out probabilities to within 3.0e-8. The five main-cohort models also reproduced the saved probabilities for 3,228 VUS. Fold-level comparisons are in each scenario's `validation/mvp_external_source.csv`.
+
+Both main figures and S1 were redrawn with no processed tables present. S2 was redrawn with the rebuilt main-cohort table. In the study environment, the RGB pixels of all four images matched the archived figures. These checks reused saved annotations and model weights.

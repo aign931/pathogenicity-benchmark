@@ -15,3 +15,6 @@ results/
 *.tbi
 .DS_Store
 Thumbs.db
+/models.py
+/src/models.py
+/src/mvp_network.py
